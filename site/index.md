@@ -101,6 +101,7 @@ Have we met before? I'd love to hear from you! I was at the following:
 I've served as a teaching assistant for the following courses:
 
 Cornell:
+- [CS 4160](https://classes.cornell.edu/browse/roster/SP27/class/CS/4160): Formal Verification (Lean) (Spring 2027)
 - [CS 4160](https://classes.cornell.edu/browse/roster/SP26/class/CS/4160): Formal Verification (Rocq) (Spring 2026) 
 - [CS 3410](https://www.cs.cornell.edu/courses/cs3410/2025fa/): Computer Systems (Fall 2025)
   
