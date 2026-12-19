@@ -1,0 +1,275 @@
+/* Extra styles for pages under /blog/, loaded after style.css. */
+
+/* ET Book (MIT licence, see /fonts/ETBook-LICENSE.txt), self-hosted. Same font as Tufte CSS / the ETbb LaTeX package. */
+@font-face
+{
+    font-family: "ET Book";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/et-book-roman-line-figures.woff") format("woff");
+}
+@font-face
+{
+    font-family: "ET Book";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/et-book-display-italic-old-style-figures.woff") format("woff");
+}
+@font-face
+{
+    font-family: "ET Book";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/et-book-bold-line-figures.woff") format("woff");
+}
+
+:root
+{
+    --Canvas-bg: #fffff8;
+    --Main-color: #2b2b2b;
+    --Rule-color: #ddd;
+    --Muted-color: #777;
+    --Link-underline: #999;
+}
+
+@media (prefers-color-scheme: dark)
+{
+    :root
+    {
+        --Canvas-bg: #000;
+        --Main-color: #f2f2f2;
+        --Rule-color: #333;
+        --Muted-color: #999;
+        --Link-underline: #777;
+    }
+}
+
+/* Reading column. Sidenotes display on the right */
+
+main
+{
+    max-width: 54rem;
+    font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 2.1rem; 
+    line-height: 1.6;
+    text-align: left;
+    hyphens: manual;
+    counter-reset: sidenote-counter;
+}
+
+main p
+{
+    margin: 1.1em 0;
+}
+
+main h1, main h2, main h3
+{
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+main h2 { margin-top: 2em; }
+
+main a
+{
+    color: inherit;
+    text-decoration: underline dotted var(--Link-underline) 0.1em;
+    text-underline-offset: 0.2em;
+}
+
+main a:hover, main a:focus
+{
+    color: var(--Accent2-color);
+    text-decoration-color: var(--Accent2-color);
+}
+
+/* Post header: large title, light date underneath. */
+
+#post-header
+{
+    margin: 2rem 0 3rem;
+}
+
+#post-header h1
+{
+    font-size: 3.6rem;
+    margin: 0 0 0.4rem;
+}
+
+#post-header .post-date
+{
+    color: var(--Muted-color);
+    font-size: 1.6rem;
+}
+
+/* Blog index: a plain list of dates and titles. */
+
+.post-list
+{
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0;
+}
+
+.post-list li
+{
+    display: flex;
+    gap: 1.5rem;
+    margin: 0.7em 0;
+}
+
+.post-list time
+{
+    flex: 0 0 11rem;
+    color: var(--Muted-color);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sidenotes (Tufte-style) */
+
+.sidenote-number
+{
+    counter-increment: sidenote-counter;
+}
+
+.sidenote-number::after
+{
+    content: counter(sidenote-counter);
+    font-size: 0.7em;
+    vertical-align: super;
+    line-height: 0;
+    padding-left: 0.1em;
+}
+
+.sidenote
+{
+    float: right;
+    clear: right;
+    position: relative;
+    width: 26rem;
+    margin-right: -30rem;
+    margin-top: 0.3rem;
+    margin-bottom: 0;
+    font-size: 1.65rem;
+    line-height: 1.35;
+    text-align: left;
+    color: var(--Main-color);
+}
+
+.sidenote::before
+{
+    content: counter(sidenote-counter) " ";
+    font-size: 0.8em;
+    vertical-align: super;
+    line-height: 0;
+}
+
+input.margin-toggle { display: none; }
+
+/* Not enough room for a margin: tap the number to show the note inline. */
+@media (max-width: 900px)
+{
+    main { font-size: 1.9rem; }
+
+    .sidenote { display: none; }
+
+    label.sidenote-number
+    {
+        cursor: pointer;
+        color: var(--Accent2-color);
+    }
+
+    .margin-toggle:checked + .sidenote
+    {
+        display: block;
+        float: left;
+        clear: both;
+        width: 92%;
+        margin: 1rem 4%;
+    }
+}
+
+/* Dividers, quotes, code */
+
+main hr
+{
+    border: 0;
+    height: auto;
+    background: none;
+    text-align: center;
+    margin: 2.5em auto;
+    overflow: visible;
+}
+
+main hr::after
+{
+    content: "\2740\2740\2740";
+    color: var(--Muted-color);
+    letter-spacing: 0.6em;
+}
+
+main blockquote
+{
+    margin: 1.2em 0;
+    padding: 0.2em 1.2rem;
+    border-left: 4px solid var(--Rule-color);
+    color: var(--Muted-color);
+}
+
+main pre
+{
+    margin-left: 0;
+    margin-right: 0;
+    border: 0;
+    border-left: 3px solid var(--Rule-color);
+    background: none;
+    font-size: 1.5rem;
+}
+
+main figure { margin: 2rem 0; }
+main figcaption { font-size: 1.4rem; color: var(--Muted-color); }
+
+/* Play chips and the inline embeds they open (see plugins/play.lua, blog.js) */
+
+main a.play-chip
+{
+    display: inline-block;
+    padding: 0 0.55em;
+    border: 1px solid var(--Accent2-color);
+    border-radius: 1em;
+    color: var(--Accent2-color);
+    font-size: 0.82em;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+}
+
+main a.play-chip:hover, main a.play-chip:focus
+{
+    background: var(--Accent2-color);
+    color: var(--Canvas-bg);
+}
+
+main a.play-chip.is-playing
+{
+    background: var(--Accent2-color);
+    color: var(--Canvas-bg);
+}
+
+.play-embed { margin: 1.4rem 0; }
+
+.play-embed iframe
+{
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 6px;
+}
+
+.play-yt iframe { aspect-ratio: 16 / 9; }
+.play-sp iframe { height: 80px; }
+
