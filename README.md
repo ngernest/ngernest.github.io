@@ -10,6 +10,8 @@ built using [Soupault](https://soupault.app), a static site generator written in
 * Install Pandoc via `brew install pandoc` 
 * Run `soupault` in the top-level directory.
 * Serve the `docs/` directory (e.g. with `python3 -m http.server --directory docs`) and visit the page at `http://localhost:8000/`.
+* Alternatively, run `./dev.sh`, which reloads the server live when files are changed (similar to what Zola does)
+
 
 
 
