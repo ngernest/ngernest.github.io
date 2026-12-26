@@ -32,7 +32,7 @@
     --Main-color: #2b2b2b;
     --Rule-color: #ddd;
     --Muted-color: #777;
-    --Link-underline: #999;
+    --Link-color: #6a6a6a;
     --Wash: color-mix(in srgb, var(--Accent2-color) 18%, transparent);
 }
 
@@ -44,7 +44,7 @@
         --Main-color: #f2f2f2;
         --Rule-color: #333;
         --Muted-color: #999;
-        --Link-underline: #777;
+        --Link-color: #a6a6a6;
     }
 }
 
@@ -148,17 +148,17 @@ main h3 { margin: 0.95em 0 0.75em; }
 
 main > h1 { font-size: 1.5em; margin: 1.5rem 0 0; }
 
+/* Links: no underline, just a lighter grey than the body text. */
+
 main a
 {
-    color: inherit;
-    text-decoration: underline dotted var(--Link-underline) 0.1em;
-    text-underline-offset: 0.2em;
+    color: var(--Link-color);
+    text-decoration: none;
 }
 
 main a:hover, main a:focus
 {
     color: var(--Accent2-color);
-    text-decoration-color: var(--Accent2-color);
 }
 
 /* Post header: modest bold title, italic date underneath. */
