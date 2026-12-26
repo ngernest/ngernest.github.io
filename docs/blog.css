@@ -1,0 +1,407 @@
+/* Extra styles for pages under /blog/, loaded after style.css. */
+
+/* ET Book (MIT licence, see /fonts/ETBook-LICENSE.txt), self-hosted. Same font as Tufte CSS / the ETbb LaTeX package. */
+@font-face
+{
+    font-family: "ET Book";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/et-book-roman-line-figures.woff") format("woff");
+}
+@font-face
+{
+    font-family: "ET Book";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/et-book-display-italic-old-style-figures.woff") format("woff");
+}
+@font-face
+{
+    font-family: "ET Book";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/et-book-bold-line-figures.woff") format("woff");
+}
+
+:root
+{
+    --Canvas-bg: #fffff8;
+    --Main-color: #2b2b2b;
+    --Rule-color: #ddd;
+    --Muted-color: #777;
+    --Link-underline: #999;
+    --Wash: color-mix(in srgb, var(--Accent2-color) 18%, transparent);
+}
+
+@media (prefers-color-scheme: dark)
+{
+    :root
+    {
+        --Canvas-bg: #000;
+        --Main-color: #f2f2f2;
+        --Rule-color: #333;
+        --Muted-color: #999;
+        --Link-underline: #777;
+    }
+}
+
+/* Layout. --col is the text column; sidenotes live in the margins beside it.
+   Below 900px there are no margins: notes open inline when you tap their number. */
+
+:root
+{
+    --measure: 65rem;
+    --sn-width: 24rem;
+    --sn-gutter: 3rem;
+    --col: 100%;
+    --ml: 0px;
+}
+
+@media (min-width: 900px)
+{
+    :root
+    {
+        --col: min(var(--measure), 100% - var(--sn-gutter) - var(--sn-width));
+        --ml: calc((100% - var(--col) - var(--sn-gutter) - var(--sn-width)) / 2);
+    }
+}
+
+/* Very wide screens: notes on both sides, text centred. */
+@media (min-width: 1300px)
+{
+    :root
+    {
+        --col: min(var(--measure), 100% - 2 * (var(--sn-gutter) + var(--sn-width)));
+        --ml: calc((100% - var(--col)) / 2);
+    }
+}
+
+body
+{
+    max-width: none;
+    margin: 0;
+}
+
+/* Quiet header: no banner or gradient rules, just the nav as a small italic line. */
+body > header { display: none; }
+
+body > nav
+{
+    border: 0;
+    border-image: none;
+    padding: 0;
+    margin-top: 1.2rem;
+    text-align: left;
+    font-size: 1.5rem;
+    color: var(--Muted-color);
+    max-width: var(--measure);
+}
+
+main { max-width: var(--measure); }
+
+@media (min-width: 900px)
+{
+    body > nav, main
+    {
+        width: var(--col);
+        max-width: none;
+        margin-left: var(--ml);
+        margin-right: 0;
+    }
+}
+
+/* Dense, book-like text: tight leading, small paragraph gaps, hyphenation, ragged right. */
+
+main
+{
+    font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    font-size: 2.1rem; /* ET Book is a Bembo-style face: small x-height, so it sets small */
+    line-height: 1.45;
+    text-align: left;
+    hyphens: auto;
+    counter-reset: sidenote-counter;
+}
+
+main p, main li, main blockquote { position: relative; }
+
+main p
+{
+    margin: 0 0 0.75em;
+    orphans: 3;
+    widows: 3;
+}
+
+/* Small headings: hierarchy comes from spacing, not size. */
+
+main h1, main h2, main h3
+{
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+main h2, main h3 { font-size: 1.1em; }
+main h2 { margin: 1.3em 0 0.95em; }
+main h3 { margin: 0.95em 0 0.75em; }
+
+main > h1 { font-size: 1.5em; margin: 1.5rem 0 0; }
+
+main a
+{
+    color: inherit;
+    text-decoration: underline dotted var(--Link-underline) 0.1em;
+    text-underline-offset: 0.2em;
+}
+
+main a:hover, main a:focus
+{
+    color: var(--Accent2-color);
+    text-decoration-color: var(--Accent2-color);
+}
+
+/* Post header: modest bold title, italic date underneath. */
+
+#post-header
+{
+    margin: 1.5rem 0 2rem;
+}
+
+#post-header h1
+{
+    font-size: 1.5em;
+    margin: 0;
+}
+
+#post-header .post-date
+{
+    margin-top: 0.25em;
+    color: var(--Muted-color);
+    font-size: 0.8em;
+}
+
+/* Description under the title on a post page (subtitle) */
+
+#post-excerpt
+{
+    color: var(--Muted-color);
+    font-size: 0.95em;
+    margin: 0 0 2rem;
+}
+
+#post-header:has(+ #post-excerpt) { margin-bottom: 0.6rem; }
+
+/* Description under each title on the blog index */
+
+.post-description
+{
+    margin: 0.2em 0 0;
+    color: var(--Muted-color);
+    font-size: 0.9em;
+}
+
+/* Blog index: a plain list of dates and titles. */
+
+.post-list
+{
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0;
+}
+
+.post-list li
+{
+    display: flex;
+    gap: 1.5rem;
+    margin: 0.7em 0;
+}
+
+.post-list time
+{
+    flex: 0 0 11rem;
+    color: var(--Muted-color);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sidenotes. Narrow screens: tap the number to open the note inline.
+   Wide screens: the note sits in the margin level with its reference
+   (blog.js nudges overlapping notes apart and wires up the hover highlight). */
+
+.sidenote-number
+{
+    counter-increment: sidenote-counter;
+    padding: 0.15em 0.3em;
+    margin: -0.15em -0.3em;
+    border-radius: 3px;
+    cursor: pointer;
+    color: var(--Accent2-color);
+    transition: background-color 0.2s ease;
+}
+
+.sidenote-number::after
+{
+    content: counter(sidenote-counter);
+    font-size: 0.65em;
+    vertical-align: super;
+    line-height: 0;
+}
+
+input.margin-toggle { display: none; }
+
+.sidenote { display: none; }
+
+.sidenote::before
+{
+    content: counter(sidenote-counter);
+    font-size: 0.75em;
+    vertical-align: super;
+    line-height: 0;
+    margin-right: 0.3em;
+}
+
+.margin-toggle:checked + .sidenote
+{
+    display: block;
+    margin: 0.75rem 4% 1rem;
+    padding-left: 1em;
+    text-indent: -0.65em;
+    font-size: 0.8em;
+    line-height: 1.3;
+}
+
+@media (min-width: 900px)
+{
+    .sidenote-number { cursor: default; color: inherit; }
+
+    .sidenote, .margin-toggle:checked + .sidenote
+    {
+        display: block;
+        position: absolute;
+        left: 100%;
+        width: var(--sn-width);
+        margin: 0 0 0 var(--sn-gutter);
+        padding: 0.2em 0.35em 0.2em 1em;
+        box-sizing: border-box;
+        border: 2px solid transparent;
+        border-radius: 3px;
+        text-indent: -0.65em;
+        text-align: left;
+        font-size: 0.8em;
+        line-height: 1.3;
+        color: var(--Main-color);
+        transition: border-color 0.2s ease;
+    }
+
+    .sidenote-number.is-hover { background-color: var(--Wash); }
+    .sidenote.is-hover { border-left-color: var(--Accent2-color); }
+}
+
+@media (min-width: 1300px)
+{
+    .sidenote-left, .margin-toggle:checked + .sidenote-left
+    {
+        left: auto;
+        right: 100%;
+        margin: 0 var(--sn-gutter) 0 0;
+        padding: 0.2em 1em 0.2em 0.35em;
+        text-indent: 0;
+        text-align: right;
+    }
+
+    .sidenote-left::before
+    {
+        float: right;
+        margin: 0 -1em 0 0.3em;
+        position: relative;
+        top: -0.15em;
+    }
+
+    .sidenote-left.is-hover
+    {
+        border-left-color: transparent;
+        border-right-color: var(--Accent2-color);
+    }
+}
+
+/* Dividers, quotes, code */
+
+main hr
+{
+    border: 0;
+    height: auto;
+    background: none;
+    text-align: center;
+    margin: 2.5em auto;
+    overflow: visible;
+}
+
+main hr::after
+{
+    content: "\2740\2740\2740";
+    color: var(--Muted-color);
+    letter-spacing: 0.6em;
+}
+
+main blockquote
+{
+    margin: 1.2em 0;
+    padding: 0.2em 1.2rem;
+    border-left: 4px solid var(--Rule-color);
+    color: var(--Muted-color);
+}
+
+main pre
+{
+    margin-left: 0;
+    margin-right: 0;
+    border: 0;
+    border-left: 3px solid var(--Rule-color);
+    background: none;
+    font-size: 1.5rem;
+}
+
+main figure { margin: 2rem 0; }
+main figcaption { font-size: 1.4rem; color: var(--Muted-color); }
+
+/* Play chips and the inline embeds they open (see plugins/play.lua, blog.js) */
+
+main a.play-chip
+{
+    display: inline-block;
+    padding: 0 0.55em;
+    border: 1px solid var(--Accent2-color);
+    border-radius: 1em;
+    color: var(--Accent2-color);
+    font-size: 0.82em;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+}
+
+main a.play-chip:hover, main a.play-chip:focus
+{
+    background: var(--Accent2-color);
+    color: var(--Canvas-bg);
+}
+
+main a.play-chip.is-playing
+{
+    background: var(--Accent2-color);
+    color: var(--Canvas-bg);
+}
+
+.play-embed { margin: 1.4rem 0; }
+
+.play-embed iframe
+{
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 6px;
+}
+
+.play-yt iframe { aspect-ratio: 16 / 9; }
+.play-sp iframe { height: 80px; }
+

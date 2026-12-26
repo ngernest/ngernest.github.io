@@ -113,15 +113,18 @@ end
 -- It's supposed to look like <post-tags>foo, bar, baz</post-tags>
 -- We extract the tags string and split it into individual tags
 post_tags = HTML.select_one(page, "post-tags")
-tags = HTML.strip_tags(post_tags)
-tags = Regex.split(tags, ",")
-Table.apply_to_values(String.trim, tags)
-env["tags"] = tags
-clean_up(post_tags)
+if post_tags then
+  tags = HTML.strip_tags(post_tags)
+  tags = Regex.split(tags, ",")
+  Table.apply_to_values(String.trim, tags)
+  env["tags"] = tags
+  clean_up(post_tags)
+end
 
 --- Handle the <post-excerpt> element
 
 post_excerpt = HTML.select_one(page, "post-excerpt")
+if post_excerpt then
 env["excerpt"] = HTML.inner_html(post_excerpt)
 -- The logic for <post-excerpt> is somewhat more complicated:
 -- if it's bare 
@@ -130,15 +133,16 @@ if HTML.get_tag_name(excerpt_parent) == "p" then
   -- If it looks like <p><post-excerpt>...</post-excerpt></p>,
   -- then we can just move its content to the parent paragraph
   -- and call it a day
-  HTML.unwrap(excerpt)
+  HTML.unwrap(post_excerpt)
 else
-  local children = HTML.select_any_of(excerpt, {"p", "div"})
+  local children = HTML.select_any_of(post_excerpt, {"p", "div"})
   if children then
     HTML.set_tag_name(post_excerpt, "div")
   else
     HTML.set_tag_name(post_excerpt, "p")
   end
   HTML.set_attribute(post_excerpt, "id", "post-excerpt")
+end
 end
 
 -- Now clean up the <post-metadata> container

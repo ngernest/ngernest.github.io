@@ -73,7 +73,7 @@
 
   sort_descending = true
 
-  extract_after_widgets = ['insert-reading-time', 'make-post-header']
+  extract_after_widgets = ['make-post-header']
 
   sort_by = "date"
 
@@ -85,9 +85,6 @@
   title = { selector = ["#post-title", "h1"] }
   excerpt = { selector = ["#post-excerpt", "p"] }
   date = { selector = ["#post-date", "time"] }
-  tags = { selector = ".post-tag", select_all = true }
-
-  reading_time = { selector = "#reading-time" }
 
 [index.views.blog-index]
   # Insert generated index into an element that matches "#blog-index" selector.
@@ -96,23 +93,22 @@
   # Only extract metadata from pages in site/blog/*
   section = "blog"
 
+  # Pages in subsections (site/blog/drafts/) are unlisted: reachable by URL, not shown in the index
+  include_subsections = false
+
   # Jingoo template for rendering extracted metadata
   index_template = """
+    <ul class="post-list">
     {% for e in entries %}
-    <h2><a href="{{e.url}}">{{e.title}}</a></h2>
-    <div><strong>Last update:</strong> {{e.date}}</div>
-    {% if e.tags %}
-    <div class="post-tags">
-       <strong>Tags: </strong>
-       {%- for t in e.tags -%}
-         <a href="/blog/tag/{{t}}"><span class="post-tag">{{t}}</span></a>{% if not loop.last %}, {% endif %}
-       {%- endfor -%}
-    </div>
-    {% endif %}
-    <div><strong>Reading time:</strong> {{e.reading_time}}</div>
-    <p>{{e.excerpt}}</p>
-    <a href="{{e.url}}">Read more</a>
+      <li>
+        <time datetime="{{e.date}}">{{e.date}}</time>
+        <div>
+          <a href="{{e.url}}">{{e.title}}</a>
+          <p class="post-description">{{e.excerpt}}</p>
+        </div>
+      </li>
     {% endfor %}
+    </ul>
   """
 
   # Override soupault's built-in index processor with a custom Lua script.
@@ -125,6 +121,7 @@
   index_selector = "#latest-blog-entries"
 
   section = "blog"
+  include_subsections = false
 
   # In this case index_template is a soupault built-in
   index_template = """
@@ -176,6 +173,8 @@
 # Inserts the contents of templates/footer.html at the end of the <body>
 [widgets.insert-footer]
   widget = "include"
+  exclude_section = "blog/"
+  include_subsections = true
   selector = "body"
   action = "append_child"
   file = "templates/footer.html"
@@ -183,6 +182,7 @@
 [widgets.make-post-header]
   widget = "post-header"
   section = "blog/"
+  include_subsections = true
   exclude_page = "blog/index.md"
 
   content_container_selector = "main"
@@ -190,93 +190,49 @@
   post_header_template = '''
     <div id="post-header">
       <h1 id="post-title">{{title}}</h1>
-      <div><strong>Last update:</strong> <time id="post-date" datetime="{{date}}">{{date}}</time></div>
-      {% if tags %}
-        <div class="post-tags">
-         <span><strong>Tags:</strong> </span>
-         {%- for t in tags -%}
-           <a href="/blog/tag/{{t}}"><span class="post-tag">{{t}}</span></a>{% if not loop.last %}, {% endif %}
-         {%- endfor -%}
-         </div>
-        {% endif %}
+      <div class="post-date"><time id="post-date" datetime="{{date}}">{{date}}</time></div>
     </div>
 '''
 
 
-# Why require adding a target element for the reading-time plugin by hand?
-# We'll insert it automatically
-[widgets.insert-reading-time-container]
-  widget = "insert_html"
-
-  after = "make-post-header"
-
-  # Reading time container should only be in blog/*
+# Turns <fn>...</fn> into Tufte-style sidenotes (see plugins/sidenotes.lua)
+[widgets.sidenotes]
+  widget = "sidenotes"
   section = "blog/"
+  include_subsections = true
+  footnote_selector = "fn"
 
-  # ...but not in blog/index.html
-  exclude_path_regex = "(.*)/index(.*)"
+# Turns <play src="yt:ID" from="1:20" to="2:00"></play> into an inline play chip (see plugins/play.lua)
+[widgets.play]
+  widget = "play"
+  section = "blog/"
+  include_subsections = true
 
-  # Insert the reading time container right after the post title in <h1>
+# Blog script: play chips and sidenote layout (does nothing on pages without them)
+[widgets.blog-js]
+  widget = "insert_html"
+  section = "blog/"
+  include_subsections = true
+  selector = "body"
   action = "append_child"
-  selector = "#post-header"
+  html = '<script src="/blog.js" defer></script>'
 
-  html = '<div><strong>Reading time:</strong> <span id="reading-time"></span></div>'
+# Drafts (site/blog/drafts/) are unlisted: ask search engines not to index them
+[widgets.drafts-noindex]
+  widget = "insert_html"
+  section = "blog/drafts/"
+  selector = "head"
+  action = "append_child"
+  html = '<meta name="robots" content="noindex, nofollow">'
 
-# This widget comes from plugins/reading-time.lua
-# It calculates estimated reading time based on word count
-[widgets.insert-reading-time]
-  widget = "reading-time"
-
-  # If this widget runs before "insert-reading-time-container",
-  # there will be nowhere to insert the reading time.
-  # This is why we explicitly schedule it to run after that widget.
-  after = "insert-reading-time-container"
-
-  selector = "#reading-time"
-
-  # The element where it looks for page "content"
-  content_selector = "main"
-
-# Inserts a table of contents generated from page headings
-[widgets.table-of-contents]
-  #exclude_path_regex = '/index(.*)'
-
-  widget = "toc"
-  selector = "#generated-toc"
-
-  min_level = 2
-
-  toc_list_class = "toc"
-  toc_class_levels = false
-
-  valid_html = true
-
-  numbered_list = true
-
-  heading_links = true
-  heading_link_text = "→ "
-  heading_link_class = "here"
-
-  use_heading_slug = true
-
-[widgets.insert-footnotes-container]
-  widget = "insert-if"
-
-  selector = "main"
-  check_selector = "fn"
-  html = '<div id="footnotes"> </div>'
-
-[widgets.footnotes]
-  widget = "footnotes"
-
-  after = "insert-footnotes-container"
-
-  selector = "div#footnotes"
-  footnote_selector = ["fn"]
-  footnote_link_class = "footnote"
-  back_links = true
-  link_id_prepend = "footnote-"
-  back_link_id_append = "-ref"
+# Blog pages get extra styling on top of style.css
+[widgets.blog-css]
+  widget = "insert_html"
+  section = "blog/"
+  include_subsections = true
+  selector = "head"
+  action = "append_child"
+  html = '<link rel="stylesheet" href="/blog.css">'
 
 [widgets.atom]
   widget = "atom"
