@@ -105,6 +105,26 @@ main a:hover, main a:focus
     font-size: 1.6rem;
 }
 
+/* Description under the title on a post page (subtitle) */
+
+#post-excerpt
+{
+    color: var(--Muted-color);
+    font-size: 0.95em;
+    margin: 0 0 3rem;
+}
+
+#post-header:has(+ #post-excerpt) { margin-bottom: 0.8rem; }
+
+/* Description under each title on the blog index */
+
+.post-description
+{
+    margin: 0.2em 0 0;
+    color: var(--Muted-color);
+    font-size: 0.9em;
+}
+
 /* Blog index: a plain list of dates and titles. */
 
 .post-list

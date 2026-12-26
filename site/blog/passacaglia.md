@@ -3,6 +3,13 @@
   <post-date>2026-12-19</post-date>
 </post-metadata>
 
+<post-excerpt>
+What is a passacgalia? Why do so many organ composers love the passacaglia? And how is a passacaglia different from a chaconne? 
+To (attempt to) answer these questions, we look at seven organ passacaglias from Frescobaldi, Buxtehude, Bach, Pachelbel, Reger, Rheinberger and Price.
+</post-excerpt>
+
+
+
 Every organist knows Bach's Passacaglia in C Minor (BWV 582): the repeating *ostinato* bass conveying the theme and the twenty variations building on it have captivated composers, performers and audiences for centuries. But what is a passacaglia? How did this form come to be? 
 This blogpost attempts to scratch the surface by surveying the development of the organ passacaglia through the ages, addressing the question, "why were organ composers so captivated by the passacaglia genre?"
 

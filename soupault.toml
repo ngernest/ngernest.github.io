@@ -100,7 +100,13 @@
   index_template = """
     <ul class="post-list">
     {% for e in entries %}
-      <li><time datetime="{{e.date}}">{{e.date}}</time> <a href="{{e.url}}">{{e.title}}</a></li>
+      <li>
+        <time datetime="{{e.date}}">{{e.date}}</time>
+        <div>
+          <a href="{{e.url}}">{{e.title}}</a>
+          <p class="post-description">{{e.excerpt}}</p>
+        </div>
+      </li>
     {% endfor %}
     </ul>
   """
