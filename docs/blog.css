@@ -47,13 +47,13 @@
     }
 }
 
-/* Reading column. Sidenotes display on the right */
+/* Reading column. Sidenotes hang off its right edge. */
 
 main
 {
     max-width: 54rem;
     font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    font-size: 2.1rem; 
+    font-size: 2.1rem; /* ET Book is a Bembo-style face: small x-height, so it sets small */
     line-height: 1.6;
     text-align: left;
     hyphens: manual;
