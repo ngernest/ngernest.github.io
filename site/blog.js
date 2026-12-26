@@ -7,7 +7,11 @@
  * chips are plain links to YouTube / Spotify.
  */
 (function () {
-  var spotify = {};          // key -> { ctrl, from, to, stopped, armed, pendingClick }
+  var DEBUG = /[?&]debug\b/.test(location.search);
+  function log() {
+    if (DEBUG) console.log.apply(console, ["[play]"].concat([].slice.call(arguments)));
+  }
+  var spotify = {};          // key -> { ctrl, from, to, stopped, arrived, lastSeek, pending }
   var spotifyApi = null;
   var spotifyWaiting = [];
 
@@ -30,7 +34,9 @@
     entry.from = from;
     entry.to = to;
     entry.stopped = false;
-    entry.armed = true;
+    entry.arrived = false; // true once the player is actually near `from`
+    entry.lastSeek = Date.now();
+    log("click: seek to", from, "stop at", to);
     entry.ctrl.seek(from);
     entry.ctrl.play();
   }
@@ -38,19 +44,30 @@
   function initSpotify(box) {
     var key = box.dataset.key;
     if (spotify[key]) return spotify[key];
-    var entry = spotify[key] = { ctrl: null, from: 0, to: 0, stopped: false, armed: false, pending: null };
+    var entry = spotify[key] = { ctrl: null, from: 0, to: 0, stopped: false, arrived: true, lastSeek: 0, pending: null };
     var mount = box.querySelector(".play-mount");
     whenSpotifyReady(function (api) {
       api.createController(mount, { uri: "spotify:track:" + box.dataset.id, width: "100%", height: 80 }, function (ctrl) {
         entry.ctrl = ctrl;
         ctrl.addListener("playback_update", function (e) {
           var pos = e.data.position / 1000;
+          log("update", JSON.stringify(e.data), "| pos(s)=", pos, "from=", entry.from, "to=", entry.to,
+              "arrived=", entry.arrived, "stopped=", entry.stopped);
           if (e.data.isPaused) return;
-          if (entry.armed) {
-            entry.armed = false;
-            if (Math.abs(pos - entry.from) > 2) ctrl.seek(entry.from);
-          } else if (entry.to && !entry.stopped && pos >= entry.to) {
+          if (!entry.arrived) {
+            // Right after a click the player may still report its old position (e.g. where the
+            // previous clip stopped), so ignore the stop time until it is near the start time.
+            if (pos >= entry.from - 2 && pos < entry.from + 5) {
+              entry.arrived = true;
+            } else if (Date.now() - entry.lastSeek > 1500) {
+              entry.lastSeek = Date.now();
+              ctrl.seek(entry.from);
+            }
+            return;
+          }
+          if (entry.to && !entry.stopped && pos >= entry.to) {
             entry.stopped = true;
+            log("stopping at", pos);
             ctrl.pause();
           }
         });
