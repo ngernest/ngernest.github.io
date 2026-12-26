@@ -104,3 +104,63 @@
     }
   });
 })();
+
+/* Sidenotes: on wide screens, line each note up with its reference, push overlapping notes
+ * apart (separately for the left and right margins), and highlight a note and its reference
+ * together on hover. On narrow screens the notes are inline toggles and this does nothing.
+ */
+(function () {
+  var notes = Array.prototype.slice.call(document.querySelectorAll("span.sidenote"));
+  if (!notes.length) return;
+
+  function labelOf(note) {
+    var input = note.previousElementSibling;
+    return input && input.previousElementSibling;
+  }
+
+  notes.forEach(function (note) {
+    var label = labelOf(note);
+    if (!label) return;
+    function on() { note.classList.add("is-hover"); label.classList.add("is-hover"); }
+    function off() { note.classList.remove("is-hover"); label.classList.remove("is-hover"); }
+    note.addEventListener("mouseenter", on);
+    note.addEventListener("mouseleave", off);
+    label.addEventListener("mouseenter", on);
+    label.addEventListener("mouseleave", off);
+  });
+
+  var GAP = 6;
+
+  function layout() {
+    notes.forEach(function (n) { n.style.top = ""; });
+    if (getComputedStyle(notes[0]).position !== "absolute") return;
+
+    var last = { left: -Infinity, right: -Infinity };
+    notes.forEach(function (note) {
+      var label = labelOf(note);
+      var parent = note.offsetParent;
+      if (!label || !parent) return;
+
+      var side = note.offsetLeft < 0 ? "left" : "right";
+      var lr = label.getBoundingClientRect();
+      var pr = parent.getBoundingClientRect();
+      var top = lr.top - pr.top;
+      var pageTop = lr.top + window.scrollY;
+
+      var min = last[side] + GAP;
+      if (pageTop < min) { top += min - pageTop; pageTop = min; }
+
+      note.style.top = top + "px";
+      last[side] = pageTop + note.offsetHeight;
+    });
+  }
+
+  var timer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(layout, 100);
+  });
+  window.addEventListener("load", layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  layout();
+})();

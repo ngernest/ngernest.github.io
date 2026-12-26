@@ -19,6 +19,9 @@ end
 
 notes = HTML.select(page, selector)
 
+-- Notes alternate sides; the "sidenote-left" ones only move left on very wide screens
+left = nil
+
 index = 1
 while notes[index] do
   note = notes[index]
@@ -26,7 +29,14 @@ while notes[index] do
 
   html = '<label for="' .. id .. '" class="margin-toggle sidenote-number"></label>'
   html = html .. '<input type="checkbox" id="' .. id .. '" class="margin-toggle"/>'
-  html = html .. '<span class="sidenote">' .. HTML.inner_html(note) .. '</span>'
+  cls = "sidenote"
+  if left then
+    cls = "sidenote sidenote-left"
+    left = nil
+  else
+    left = 1
+  end
+  html = html .. '<span class="' .. cls .. '">' .. HTML.inner_html(note) .. '</span>'
 
   HTML.replace_element(note, HTML.parse(html))
   index = index + 1

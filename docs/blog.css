@@ -33,6 +33,7 @@
     --Rule-color: #ddd;
     --Muted-color: #777;
     --Link-underline: #999;
+    --Wash: color-mix(in srgb, var(--Accent2-color) 18%, transparent);
 }
 
 @media (prefers-color-scheme: dark)
@@ -47,23 +48,93 @@
     }
 }
 
-/* Reading column. Sidenotes hang off its right edge. */
+/* Layout. --col is the text column; sidenotes live in the margins beside it.
+   Below 900px there are no margins: notes open inline when you tap their number. */
+
+:root
+{
+    --measure: 65rem;
+    --sn-width: 24rem;
+    --sn-gutter: 3rem;
+    --col: 100%;
+    --ml: 0px;
+}
+
+@media (min-width: 900px)
+{
+    :root
+    {
+        --col: min(var(--measure), 100% - var(--sn-gutter) - var(--sn-width));
+        --ml: calc((100% - var(--col) - var(--sn-gutter) - var(--sn-width)) / 2);
+    }
+}
+
+/* Very wide screens: notes on both sides, text centred. */
+@media (min-width: 1300px)
+{
+    :root
+    {
+        --col: min(var(--measure), 100% - 2 * (var(--sn-gutter) + var(--sn-width)));
+        --ml: calc((100% - var(--col)) / 2);
+    }
+}
+
+body
+{
+    max-width: none;
+    margin: 0;
+}
+
+/* Quiet header: no banner or gradient rules, just the nav as a small italic line. */
+body > header { display: none; }
+
+body > nav
+{
+    border: 0;
+    border-image: none;
+    padding: 0;
+    margin-top: 1.2rem;
+    text-align: left;
+    font-size: 1.5rem;
+    color: var(--Muted-color);
+    max-width: var(--measure);
+}
+
+main { max-width: var(--measure); }
+
+@media (min-width: 900px)
+{
+    body > nav, main
+    {
+        width: var(--col);
+        max-width: none;
+        margin-left: var(--ml);
+        margin-right: 0;
+    }
+}
+
+/* Dense, book-like text: tight leading, small paragraph gaps, hyphenation, ragged right. */
 
 main
 {
-    max-width: 54rem;
     font-family: "ET Book", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
     font-size: 2.1rem; /* ET Book is a Bembo-style face: small x-height, so it sets small */
-    line-height: 1.6;
+    line-height: 1.45;
     text-align: left;
-    hyphens: manual;
+    hyphens: auto;
     counter-reset: sidenote-counter;
 }
 
+main p, main li, main blockquote { position: relative; }
+
 main p
 {
-    margin: 1.1em 0;
+    margin: 0 0 0.75em;
+    orphans: 3;
+    widows: 3;
 }
+
+/* Small headings: hierarchy comes from spacing, not size. */
 
 main h1, main h2, main h3
 {
@@ -71,7 +142,11 @@ main h1, main h2, main h3
     line-height: 1.2;
 }
 
-main h2 { margin-top: 2em; }
+main h2, main h3 { font-size: 1.1em; }
+main h2 { margin: 1.3em 0 0.95em; }
+main h3 { margin: 0.95em 0 0.75em; }
+
+main > h1 { font-size: 1.5em; margin: 1.5rem 0 0; }
 
 main a
 {
@@ -86,23 +161,24 @@ main a:hover, main a:focus
     text-decoration-color: var(--Accent2-color);
 }
 
-/* Post header: large title, light date underneath. */
+/* Post header: modest bold title, italic date underneath. */
 
 #post-header
 {
-    margin: 2rem 0 3rem;
+    margin: 1.5rem 0 2rem;
 }
 
 #post-header h1
 {
-    font-size: 3.6rem;
-    margin: 0 0 0.4rem;
+    font-size: 1.5em;
+    margin: 0;
 }
 
 #post-header .post-date
 {
+    margin-top: 0.25em;
     color: var(--Muted-color);
-    font-size: 1.6rem;
+    font-size: 0.8em;
 }
 
 /* Description under the title on a post page (subtitle) */
@@ -111,10 +187,10 @@ main a:hover, main a:focus
 {
     color: var(--Muted-color);
     font-size: 0.95em;
-    margin: 0 0 3rem;
+    margin: 0 0 2rem;
 }
 
-#post-header:has(+ #post-excerpt) { margin-bottom: 0.8rem; }
+#post-header:has(+ #post-excerpt) { margin-bottom: 0.6rem; }
 
 /* Description under each title on the blog index */
 
@@ -148,67 +224,103 @@ main a:hover, main a:focus
     font-variant-numeric: tabular-nums;
 }
 
-/* Sidenotes (Tufte-style) */
+/* Sidenotes. Narrow screens: tap the number to open the note inline.
+   Wide screens: the note sits in the margin level with its reference
+   (blog.js nudges overlapping notes apart and wires up the hover highlight). */
 
 .sidenote-number
 {
     counter-increment: sidenote-counter;
+    padding: 0.15em 0.3em;
+    margin: -0.15em -0.3em;
+    border-radius: 3px;
+    cursor: pointer;
+    color: var(--Accent2-color);
+    transition: background-color 0.2s ease;
 }
 
 .sidenote-number::after
 {
     content: counter(sidenote-counter);
-    font-size: 0.7em;
-    vertical-align: super;
-    line-height: 0;
-    padding-left: 0.1em;
-}
-
-.sidenote
-{
-    float: right;
-    clear: right;
-    position: relative;
-    width: 26rem;
-    margin-right: -30rem;
-    margin-top: 0.3rem;
-    margin-bottom: 0;
-    font-size: 1.65rem;
-    line-height: 1.35;
-    text-align: left;
-    color: var(--Main-color);
-}
-
-.sidenote::before
-{
-    content: counter(sidenote-counter) " ";
-    font-size: 0.8em;
+    font-size: 0.65em;
     vertical-align: super;
     line-height: 0;
 }
 
 input.margin-toggle { display: none; }
 
-/* Not enough room for a margin: tap the number to show the note inline. */
-@media (max-width: 900px)
+.sidenote { display: none; }
+
+.sidenote::before
 {
-    main { font-size: 1.9rem; }
+    content: counter(sidenote-counter);
+    font-size: 0.75em;
+    vertical-align: super;
+    line-height: 0;
+    margin-right: 0.3em;
+}
 
-    .sidenote { display: none; }
+.margin-toggle:checked + .sidenote
+{
+    display: block;
+    margin: 0.75rem 4% 1rem;
+    padding-left: 1em;
+    text-indent: -0.65em;
+    font-size: 0.8em;
+    line-height: 1.3;
+}
 
-    label.sidenote-number
-    {
-        cursor: pointer;
-        color: var(--Accent2-color);
-    }
+@media (min-width: 900px)
+{
+    .sidenote-number { cursor: default; color: inherit; }
 
-    .margin-toggle:checked + .sidenote
+    .sidenote, .margin-toggle:checked + .sidenote
     {
         display: block;
-        float: left;
-        clear: both;
-        width: 92%;
-        margin: 1rem 4%;
+        position: absolute;
+        left: 100%;
+        width: var(--sn-width);
+        margin: 0 0 0 var(--sn-gutter);
+        padding: 0.2em 0.35em 0.2em 1em;
+        box-sizing: border-box;
+        border: 2px solid transparent;
+        border-radius: 3px;
+        text-indent: -0.65em;
+        text-align: left;
+        font-size: 0.8em;
+        line-height: 1.3;
+        color: var(--Main-color);
+        transition: border-color 0.2s ease;
+    }
+
+    .sidenote-number.is-hover { background-color: var(--Wash); }
+    .sidenote.is-hover { border-left-color: var(--Accent2-color); }
+}
+
+@media (min-width: 1300px)
+{
+    .sidenote-left, .margin-toggle:checked + .sidenote-left
+    {
+        left: auto;
+        right: 100%;
+        margin: 0 var(--sn-gutter) 0 0;
+        padding: 0.2em 1em 0.2em 0.35em;
+        text-indent: 0;
+        text-align: right;
+    }
+
+    .sidenote-left::before
+    {
+        float: right;
+        margin: 0 -1em 0 0.3em;
+        position: relative;
+        top: -0.15em;
+    }
+
+    .sidenote-left.is-hover
+    {
+        border-left-color: transparent;
+        border-right-color: var(--Accent2-color);
     }
 }
 

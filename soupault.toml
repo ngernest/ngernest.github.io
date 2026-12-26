@@ -208,14 +208,13 @@
   section = "blog/"
   include_subsections = true
 
-# Load the chip script only on pages that actually have chips
+# Blog script: play chips and sidenote layout (does nothing on pages without them)
 [widgets.blog-js]
-  widget = "insert-if"
-  after = "play"
+  widget = "insert_html"
   section = "blog/"
   include_subsections = true
   selector = "body"
-  check_selector = "a.play-chip"
+  action = "append_child"
   html = '<script src="/blog.js" defer></script>'
 
 # Drafts (site/blog/drafts/) are unlisted: ask search engines not to index them
